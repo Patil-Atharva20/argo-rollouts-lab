@@ -1,0 +1,21 @@
+# Stable service.
+# Used as:
+#   - stableService by the canary overlay
+#   - activeService by the blue-green overlay
+# Argo Rollouts keeps this service pointed at the STABLE ReplicaSet
+# during every rollout, so this endpoint always serves the last
+# fully promoted version.
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-app-stable
+  labels:
+    app: demo-app
+spec:
+  type: ClusterIP
+  selector:
+    app: demo-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

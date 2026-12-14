@@ -1,0 +1,22 @@
+# Blue/Green strategy patch (strategic merge onto the base Rollout).
+#
+# - Both the new (preview) and old (active) ReplicaSets run at full
+#   size during the rollout.
+# - demo-app-preview points at the NEW version for testing.
+# - demo-app-active (the base stable service) keeps serving the OLD
+#   version until promotion.
+# - autoPromotionEnabled: false => the switch is MANUAL. You must run
+#     kubectl argo rollouts promote demo-app -n demo
+#   This is intentional: it lets you test the preview before cutover.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: demo-app
+spec:
+  strategy:
+    blueGreen:
+      activeService: demo-app-stable
+      previewService: demo-app-preview
+      autoPromotionEnabled: false
+      scaleDownDelaySeconds: 30
+      previewReplicaCount: 2
