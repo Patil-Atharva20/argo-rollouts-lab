@@ -1,0 +1,41 @@
+# Argo CD Application for the BLUE/GREEN overlay.
+#
+# NOTE: the canary and blue-green overlays deploy the SAME Rollout name
+# (demo-app). Run ONE at a time, or give them different destination
+# namespaces. For the lab flow: finish the canary phase, delete the
+# canary Application, then apply this one.
+#
+# Apply AFTER Argo CD is installed (Phase 2 of the plan):
+#   kubectl apply -f argocd/blue-green-application.yaml
+#
+# BEFORE APPLYING: replace YOUR-GITHUB-USERNAME in repoURL (see README).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-app-blue-green
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Patil-Atharva20
+    targetRevision: main
+    path: apps/demo-app/overlays/blue-green
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo
+  syncPolicy:
+    automated:
+      prune: true
+      # selfHeal OFF for the same reason as the canary Application:
+      # manual promote/abort must not be reverted by Argo CD.
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

@@ -1,0 +1,39 @@
+# Argo CD Application for the CANARY overlay.
+#
+# Apply AFTER Argo CD is installed (Phase 2 of the plan):
+#   kubectl apply -f argocd/canary-application.yaml
+#
+# BEFORE APPLYING: replace YOUR-GITHUB-USERNAME in repoURL (see README).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-app-canary
+  namespace: argocd
+  finalizers:
+    # cascade delete: removing the Application also removes the demo resources
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Patil-Atharva20
+    targetRevision: main
+    path: apps/demo-app/overlays/canary
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo
+  syncPolicy:
+    automated:
+      prune: true
+      # selfHeal is OFF on purpose:
+      # pause/promote/abort commands (kubectl argo rollouts ...) change
+      # live spec/status. With selfHeal on, Argo CD would fight those
+      # manual operations mid-rollout.
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

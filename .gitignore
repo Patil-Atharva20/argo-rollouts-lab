@@ -20,6 +20,7 @@ $RECYCLE.BIN/
 # Kustomize build output (don't track rendered manifests)
 kustomize.yaml  # base kustomization file is OK to track
 kustomization.local.yaml  # local overrides if needed
+rendered-*.yaml
 
 # Helm
 helm.lock
@@ -66,3 +67,26 @@ logs/
 # =============================================================================
 
 docs/generated/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Local renders (created by preflight.ps1 / kubectl kustomize)
+rendered-*.yaml
+
+# Credentials / secrets - never commit these
+*.env
+*secret*.yaml
+kubeconfig*
+*.pem
+*.key
+
+# Terraform/eksctl artifacts if anyone experiments locally
+*.tfstate
+eksctl-*.yaml.bak

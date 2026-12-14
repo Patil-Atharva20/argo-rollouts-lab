@@ -1,0 +1,34 @@
+# Canary strategy patch (strategic merge onto the base Rollout).
+#
+# Weights + pauses:
+#   20% -> wait -> 40% -> wait -> 60% -> wait -> 80% -> wait -> 100%
+#
+# With 5 replicas the weights map cleanly to pods:
+#   20% = 1 pod, 40% = 2, 60% = 3, 80% = 4.
+#
+# maxUnavailable: 0 + maxSurge: 1  => capacity never drops below 5 pods,
+#                                     scale up first, then shift traffic.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: demo-app
+spec:
+  strategy:
+    canary:
+      canaryService: demo-app-canary
+      stableService: demo-app-stable
+      maxSurge: 1
+      maxUnavailable: 0
+      steps:
+        - setWeight: 20
+        - pause:
+            duration: 1m
+        - setWeight: 40
+        - pause:
+            duration: 1m
+        - setWeight: 60
+        - pause:
+            duration: 1m
+        - setWeight: 80
+        - pause:
+            duration: 30s
