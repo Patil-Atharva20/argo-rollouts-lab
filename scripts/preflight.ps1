@@ -216,4 +216,4 @@ if ($script:Failures -gt 0) {
     exit 1
 }
 Write-Host "RESULT: READY for Phase 2 (create the EKS cluster)" -ForegroundColor Green
-exit 0
+Read-Host -Prompt "Press Enter to exit"

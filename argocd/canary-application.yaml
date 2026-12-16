@@ -3,7 +3,7 @@
 # Apply AFTER Argo CD is installed (Phase 2 of the plan):
 #   kubectl apply -f argocd/canary-application.yaml
 #
-# BEFORE APPLYING: replace YOUR-GITHUB-USERNAME in repoURL (see README).
+
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
